@@ -1,11 +1,11 @@
 const { GoogleGenAI, Modality } = require('@google/genai');
 const { BrowserWindow, ipcMain } = require('electron');
 const { spawn } = require('child_process');
-const http = require('http');
 const { saveDebugAudio } = require('../audioUtils');
 const { getSystemPrompt } = require('./prompts');
 const { getAvailableModel, incrementLimitCount, getApiKey, getGroqApiKey, incrementCharUsage, getModelForToday } = require('../storage');
 const { connectCloud, sendCloudAudio, sendCloudText, sendCloudImage, closeCloud, isCloudActive, setOnTurnComplete } = require('./cloud');
+const { askQuestion, health: qaHealth } = require('../services/qaService');
 
 // Lazy-loaded to avoid circular dependency (localai.js imports from gemini.js)
 let _localai = null;
@@ -255,67 +255,6 @@ function formatBackendAnswer(query, data) {
     return `Question: ${displayedQuestion}\n${details.length ? `\n${details.join(' | ')}\n` : ''}\nAnswer: ${displayedAnswer}${followUps}${suggestions}`;
 }
 
-function requestBackend(path, options = {}) {
-    return new Promise((resolve, reject) => {
-        const body = options.body ? JSON.stringify(options.body) : null;
-        const request = http.request(
-            {
-                hostname: '127.0.0.1',
-                port: 8000,
-                path,
-                method: options.method || 'GET',
-                headers: {
-                    ...(body ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } : {}),
-                },
-                timeout: options.timeout || 5000,
-            },
-            response => {
-                let responseBody = '';
-
-                response.setEncoding('utf8');
-                response.on('data', chunk => {
-                    responseBody += chunk;
-                });
-                response.on('end', () => {
-                    if (response.statusCode < 200 || response.statusCode >= 300) {
-                        reject(new Error(responseBody || `Backend returned ${response.statusCode}`));
-                        return;
-                    }
-
-                    try {
-                        resolve(responseBody ? JSON.parse(responseBody) : null);
-                    } catch (error) {
-                        reject(error);
-                    }
-                });
-            }
-        );
-
-        request.on('timeout', () => {
-            request.destroy(new Error('Backend request timed out'));
-        });
-        request.on('error', reject);
-
-        if (body) {
-            request.write(body);
-        }
-        request.end();
-    });
-}
-
-async function waitForBackend(retries = 20, delayMs = 500) {
-    for (let attempt = 0; attempt < retries; attempt++) {
-        try {
-            await requestBackend('/health', { timeout: 1500 });
-            return true;
-        } catch (error) {
-            // Backend may still be starting.
-        }
-        await new Promise(resolve => setTimeout(resolve, delayMs));
-    }
-    return false;
-}
-
 async function askBackendQuestion(query) {
     const trimmedQuery = (query || '').trim();
     if (!trimmedQuery) {
@@ -326,10 +265,7 @@ async function askBackendQuestion(query) {
     try {
         sendToRenderer('update-status', 'Searching stored answers...');
 
-        const data = await requestBackend('/ask', {
-            method: 'POST',
-            body: { query: trimmedQuery },
-        });
+        const data = askQuestion(trimmedQuery);
         const displayText = formatBackendAnswer(trimmedQuery, data);
         sendToRenderer('new-response', displayText);
         saveConversationTurn(trimmedQuery, pickBackendAnswer(data));
@@ -952,8 +888,10 @@ function setupGeminiIpcHandlers(geminiSessionRef) {
 
     ipcMain.handle('initialize-backend', async (event, profile = 'interview', customPrompt = '', whisperModel = 'Xenova/whisper-small') => {
         currentProviderMode = 'backend';
-        const ready = await waitForBackend();
-        if (!ready) {
+        try {
+            qaHealth();
+        } catch (error) {
+            console.error('Local Q&A service unavailable:', error);
             sendToRenderer('update-status', 'Local backend unavailable');
             return false;
         }

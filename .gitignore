@@ -1,6 +1,5 @@
 # Logs
 src/data
-backend/data
 logs
 *.log
 npm-debug.log*

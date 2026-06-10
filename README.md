@@ -23,32 +23,35 @@ A real-time AI assistant that provides contextual help during video calls, inter
 2. **Install Dependencies**: `npm install`
 3. **Run the App**: `npm start`
 
-## FastAPI Q&A Backend
+## Local Q&A Service
 
-The frontend text-question flow calls a local FastAPI backend at `http://localhost:8000/ask`.
-The backend searches stored SQLite Q&A first and only calls Gemini when no stored answer reaches the confidence threshold.
+The desktop app uses an embedded Electron main-process Q&A service.
+Typed questions are sent through Electron IPC and matched against bundled interview Q&A records, so the packaged Windows app does not require Python, Uvicorn, or a separate local server.
 
-Set up and run the backend:
+For development, install and run the Electron app:
 
 ```bash
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-copy .env.example .env
-python seed.py
-uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+npm install
+npm start
 ```
 
-Configure `GEMINI_API_KEY` in `.env` for fallback answers. Without it, stored answers still work and unmatched questions return a clear fallback message.
+The local Q&A store is created in the app data folder on first launch from the bundled seed questions.
 
-Backend endpoints:
+To create a runnable Windows app folder:
 
-- `POST /ask`
-- `GET /questions`
-- `POST /questions`
-- `PUT /questions/{id}`
-- `DELETE /questions/{id}`
-- `GET /health`
+```bash
+npm run package
+```
+
+Run `out/Interview Copilot-win32-x64/Interview Copilot.exe`.
+
+To create an installer with the configured Squirrel maker:
+
+```bash
+npm run make
+```
+
+Installer output is written to `out/make`.
 
 ## Usage
 

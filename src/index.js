@@ -5,14 +5,13 @@ if (require('electron-squirrel-startup')) {
 const { app, BrowserWindow, shell, ipcMain } = require('electron');
 const { createWindow, updateGlobalShortcuts } = require('./utils/window');
 const { setupGeminiIpcHandlers, stopMacOSAudioCapture, sendToRenderer } = require('./utils/gemini');
+const { health: qaHealth, setupQaIpcHandlers } = require('./services/qaService');
 const storage = require('./storage');
-const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
 const geminiSessionRef = { current: null };
 let mainWindow = null;
-let backendProcess = null;
 
 function writeAppLog(message) {
     try {
@@ -38,105 +37,6 @@ process.on('unhandledRejection', reason => {
     console.error(reason);
 });
 
-function spawnBackend(command, args) {
-    writeBackendLog(`Starting backend with: ${command} ${args.join(' ')}`);
-
-    const child = spawn(command, args, {
-        cwd: path.join(__dirname, '..'),
-        stdio: 'pipe',
-        windowsHide: true,
-        env: { ...process.env, PYTHONUNBUFFERED: '1' },
-    });
-
-    child.stdout.on('data', data => {
-        const message = data.toString().trim();
-        console.log(`[backend] ${message}`);
-        writeBackendLog(`[stdout] ${message}`);
-    });
-
-    child.stderr.on('data', data => {
-        const message = data.toString().trim();
-        console.error(`[backend] ${message}`);
-        writeBackendLog(`[stderr] ${message}`);
-    });
-
-    return child;
-}
-
-function launchBackendProcess(command, args) {
-    const child = spawnBackend(command, args);
-
-    child.on('error', error => {
-        console.error('Failed to start local backend:', error.message);
-        writeBackendLog(`Backend start error: ${error.message}`);
-
-        if (backendProcess === child) {
-            backendProcess = null;
-        }
-
-        if (command !== 'py') {
-            writeBackendLog('Retrying backend startup with py -3');
-            backendProcess = launchBackendProcess('py', ['-3', ...args]);
-        }
-    });
-
-    child.on('close', code => {
-        console.log('Local backend exited with code:', code);
-        writeBackendLog(`Backend exited with code: ${code}`);
-        if (backendProcess === child) {
-            backendProcess = null;
-        }
-    });
-
-    return child;
-}
-
-async function backendHealthCheck() {
-    return new Promise(resolve => {
-        const http = require('http');
-        const request = http.request(
-            {
-                hostname: '127.0.0.1',
-                port: 8000,
-                path: '/health',
-                method: 'GET',
-                timeout: 1000,
-            },
-            response => {
-                response.resume();
-                resolve(response.statusCode >= 200 && response.statusCode < 300);
-            }
-        );
-        request.on('timeout', () => {
-            request.destroy();
-            resolve(false);
-        });
-        request.on('error', () => resolve(false));
-        request.end();
-    });
-}
-
-async function startLocalBackend() {
-    if (backendProcess) {
-        return;
-    }
-
-    if (await backendHealthCheck()) {
-        writeBackendLog('Backend already healthy on 127.0.0.1:8000');
-        return;
-    }
-
-    const backendArgs = ['-m', 'uvicorn', 'backend.app.main:app', '--host', '127.0.0.1', '--port', '8000'];
-    backendProcess = launchBackendProcess(process.env.PYTHON || 'python', backendArgs);
-}
-
-function stopLocalBackend() {
-    if (backendProcess) {
-        backendProcess.kill();
-        backendProcess = null;
-    }
-}
-
 function createMainWindow() {
     mainWindow = createWindow(sendToRenderer, geminiSessionRef);
     mainWindow.webContents.on('render-process-gone', (event, details) => {
@@ -151,7 +51,7 @@ function createMainWindow() {
 app.whenReady().then(async () => {
     // Initialize storage (checks version, resets if needed)
     storage.initializeStorage();
-    startLocalBackend();
+    writeBackendLog(`Electron Q&A service ready: ${JSON.stringify(qaHealth())}`);
 
     // Trigger screen recording permission prompt on macOS if not already granted
     if (process.platform === 'darwin') {
@@ -160,6 +60,7 @@ app.whenReady().then(async () => {
     }
 
     createMainWindow();
+    setupQaIpcHandlers();
     setupGeminiIpcHandlers(geminiSessionRef);
     setupStorageIpcHandlers();
     setupGeneralIpcHandlers();
@@ -167,7 +68,6 @@ app.whenReady().then(async () => {
 
 app.on('window-all-closed', () => {
     stopMacOSAudioCapture();
-    stopLocalBackend();
     if (process.platform !== 'darwin') {
         app.quit();
     }
@@ -175,7 +75,6 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', () => {
     stopMacOSAudioCapture();
-    stopLocalBackend();
 });
 
 app.on('activate', () => {

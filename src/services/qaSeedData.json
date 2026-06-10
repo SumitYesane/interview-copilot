@@ -1,4 +1,4 @@
-SEED_QUESTIONS = [
+[
     {
         "question": "How do you manage state in React applications",
         "category": "React",
@@ -11,7 +11,15 @@ SEED_QUESTIONS = [
             "How do you prevent unnecessary rerenders?",
             "How do you handle server state differently?"
         ],
-        "keywords": ["react", "state", "context", "props", "ui state", "server state", "frontend"],
+        "keywords": [
+            "react",
+            "state",
+            "context",
+            "props",
+            "ui state",
+            "server state",
+            "frontend"
+        ],
         "topic": "react state management",
         "embedding_hint": "future-react-state"
     },
@@ -27,7 +35,15 @@ SEED_QUESTIONS = [
             "How is multiprocessing different from multithreading?",
             "Do async and the GIL solve the same problem?"
         ],
-        "keywords": ["python", "gil", "threads", "multiprocessing", "cpu bound", "io bound", "cpython"],
+        "keywords": [
+            "python",
+            "gil",
+            "threads",
+            "multiprocessing",
+            "cpu bound",
+            "io bound",
+            "cpython"
+        ],
         "topic": "python concurrency",
         "embedding_hint": "future-python-gil"
     },
@@ -43,7 +59,15 @@ SEED_QUESTIONS = [
             "What tradeoffs did you make in chunking strategy?",
             "How did you reduce hallucination risk?"
         ],
-        "keywords": ["rag", "retrieval", "vector", "documents", "knowledge base", "search", "grounded answers"],
+        "keywords": [
+            "rag",
+            "retrieval",
+            "vector",
+            "documents",
+            "knowledge base",
+            "search",
+            "grounded answers"
+        ],
         "topic": "retrieval systems",
         "embedding_hint": "future-rag-project"
     },
@@ -59,7 +83,14 @@ SEED_QUESTIONS = [
             "What was the impact on downstream incidents?",
             "How did you handle false positives?"
         ],
-        "keywords": ["validation", "data quality", "schema", "rules engine", "anomaly detection", "etl"],
+        "keywords": [
+            "validation",
+            "data quality",
+            "schema",
+            "rules engine",
+            "anomaly detection",
+            "etl"
+        ],
         "topic": "data validation",
         "embedding_hint": "future-validation-engine"
     },
@@ -75,7 +106,15 @@ SEED_QUESTIONS = [
             "What changes gave the biggest improvement?",
             "How did you avoid stale cache issues?"
         ],
-        "keywords": ["api", "performance", "latency", "caching", "n+1", "optimization", "p95"],
+        "keywords": [
+            "api",
+            "performance",
+            "latency",
+            "caching",
+            "n+1",
+            "optimization",
+            "p95"
+        ],
         "topic": "api optimization",
         "embedding_hint": "future-api-performance"
     },
@@ -91,7 +130,14 @@ SEED_QUESTIONS = [
             "How did you verify the execution plan improved?",
             "Did the index changes affect writes?"
         ],
-        "keywords": ["sql", "query optimization", "execution plan", "index", "joins", "database"],
+        "keywords": [
+            "sql",
+            "query optimization",
+            "execution plan",
+            "index",
+            "joins",
+            "database"
+        ],
         "topic": "sql tuning",
         "embedding_hint": "future-sql-optimization"
     },
@@ -107,7 +153,14 @@ SEED_QUESTIONS = [
             "Can async help CPU-bound work?",
             "What happens if a blocking call runs in an async route?"
         ],
-        "keywords": ["fastapi", "async", "sync", "event loop", "io-bound", "concurrency"],
+        "keywords": [
+            "fastapi",
+            "async",
+            "sync",
+            "event loop",
+            "io-bound",
+            "concurrency"
+        ],
         "topic": "fastapi concurrency",
         "embedding_hint": "future-fastapi-async"
     },
@@ -123,7 +176,14 @@ SEED_QUESTIONS = [
             "Which project best represents your strengths?",
             "What motivates you in your work?"
         ],
-        "keywords": ["introduce", "yourself", "background", "experience", "career summary", "hr"],
+        "keywords": [
+            "introduce",
+            "yourself",
+            "background",
+            "experience",
+            "career summary",
+            "hr"
+        ],
         "topic": "self introduction",
         "embedding_hint": "future-hr-about-yourself"
     },
@@ -139,7 +199,14 @@ SEED_QUESTIONS = [
             "How do you evaluate a good role fit?",
             "What kind of ownership motivates you most?"
         ],
-        "keywords": ["change", "job switch", "motivation", "career move", "why leave", "hr"],
+        "keywords": [
+            "change",
+            "job switch",
+            "motivation",
+            "career move",
+            "why leave",
+            "hr"
+        ],
         "topic": "career transition",
         "embedding_hint": "future-hr-change"
     },
@@ -155,7 +222,15 @@ SEED_QUESTIONS = [
             "How do you detect refresh token reuse?",
             "When would RBAC not be enough?"
         ],
-        "keywords": ["jwt", "refresh token", "rotation", "rbac", "auth", "authorization", "security"],
+        "keywords": [
+            "jwt",
+            "refresh token",
+            "rotation",
+            "rbac",
+            "auth",
+            "authorization",
+            "security"
+        ],
         "topic": "authentication and authorization",
         "embedding_hint": "future-auth-design"
     }

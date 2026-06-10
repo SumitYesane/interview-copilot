@@ -792,20 +792,7 @@ async function sendTextMessage(text) {
     }
 
     try {
-        const response = await fetch('http://127.0.0.1:8000/ask', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ query: text.trim() }),
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(errorText || `Backend returned ${response.status}`);
-        }
-
-        const data = await response.json();
+        const data = await ipcRenderer.invoke('qa:ask', { query: text.trim() });
         const displayedQuestion = data.matched_question || text.trim();
         const displayedAnswer = data.deep_answer || data.medium_answer || data.short_answer || data.answer || '';
         const details = [];
@@ -827,7 +814,7 @@ async function sendTextMessage(text) {
             : '';
 
         interviewCopilot.addNewResponse(`Question: ${displayedQuestion}\n${details.length ? `\n${details.join(' | ')}\n` : ''}\nAnswer: ${displayedAnswer}${followUps}${suggestions}`);
-        console.log('Text response received from backend');
+        console.log('Text response received from local Q&A service');
         return { success: true, data };
     } catch (error) {
         console.error('Error sending text message to backend:', error);

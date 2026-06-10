@@ -914,14 +914,14 @@ export class MainView extends LitElement {
                     <button class="help-btn" @click=${() => { this._showLocalHelp = !this._showLocalHelp; }}>${this._showLocalHelp ? closeIcon : helpIcon}</button>
                 </div>
                 <div class="page-subtitle">
-                    Uses the bundled local Q&A backend. No API keys required.
+                    Uses the embedded local Q&A service. No API keys required.
                 </div>
 
                 ${this._showLocalHelp ? this._renderBackendHelp() : html`
                     <div class="form-group">
                         <label class="form-label">Answer Source</label>
-                        <input type="text" value="Local backend at 127.0.0.1:8000" readonly />
-                        <div class="form-hint ${this._keyError ? 'error' : ''}">${this._keyError ? this._startErrorMessage : 'Questions are matched against the local SQLite knowledge base.'}</div>
+                        <input type="text" value="Embedded local Q&A" readonly />
+                        <div class="form-hint ${this._keyError ? 'error' : ''}">${this._keyError ? this._startErrorMessage : 'Questions are matched against the local packaged knowledge base.'}</div>
                     </div>
                     ${this._renderStartButton()}
                 `}
@@ -933,13 +933,13 @@ export class MainView extends LitElement {
         return html`
             <div class="help-content">
                 <div class="help-section">
-                    <div class="help-section-title">Local backend</div>
-                    <div class="help-section-text">The app starts the FastAPI backend from the bundled backend folder and sends typed questions to the local database.</div>
+                    <div class="help-section-title">Local Q&A</div>
+                    <div class="help-section-text">The app matches typed questions with an embedded Electron service, so no Python server is required.</div>
                 </div>
 
                 <div class="help-section">
                     <div class="help-section-title">Knowledge base</div>
-                    <div class="help-section-text">Answers come from stored interview Q&A records. Add or edit those records through the backend API when needed.</div>
+                    <div class="help-section-text">Answers come from stored interview Q&A records saved in the app data folder on this machine.</div>
                 </div>
 
                 <div class="help-section">
